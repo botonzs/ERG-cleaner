@@ -1,0 +1,9 @@
+# What ERG Cleaner (egerg/app_simple.py) needs, and nothing else: the packaged app stays small.
+# Same versions as the development environment (.venv), 2026-11-10.
+numpy==2.3.3
+scipy==1.17.0
+matplotlib==3.10.6
+pandas==2.3.2
+PyWavelets==1.9.0
+scikit-learn==1.8.0   # the Artifacts tab compares with Isolation Forest (artifact_plot.py)
+pyinstaller

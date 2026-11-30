@@ -1,0 +1,8 @@
+# What ERG Cleaner needs to run from the source (the versions it was developed and tested with).
+# For building the .exe / .app, see egerg/packaging/requirements-app.txt (the same plus PyInstaller).
+numpy==2.3.3
+scipy==1.17.0
+matplotlib==3.10.6
+pandas==2.3.2
+PyWavelets==1.9.0
+scikit-learn==1.8.0

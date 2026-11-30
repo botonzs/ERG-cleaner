@@ -1,0 +1,381 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[scaled=0.92]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage{graphicx}
+\usepackage{amssymb}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{accent}{HTML}{2563EB}
+\definecolor{ink}{HTML}{1F2937}
+\definecolor{muted}{HTML}{6B7280}
+\definecolor{tipbg}{HTML}{EFF6FF}
+\definecolor{warnbg}{HTML}{FFF7E6}
+
+\color{ink}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{1.5em}
+\setlength{\parskip}{6pt}
+\setlist{itemsep=2pt,topsep=2pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{muted}ERG Cleaner -- User Guide}
+\fancyhead[R]{\small\color{muted}\thepage}
+\renewcommand{\headrulewidth}{0pt}
+
+\newcommand{\ui}[1]{\textbf{\color{accent}#1}}   % a label on the screen
+\newcommand{\shot}[2][\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax]{\begin{center}\fcolorbox{muted!40}{white}{\includegraphics[width=#1]{img/#2}}\end{center}}
+\newcommand{\tip}[1]{\par\noindent\colorbox{tipbg}{\parbox{\dimexpr\textwidth-2\fboxsep}{\small\textbf{Tip.} #1}}\par}
+\newcommand{\warn}[1]{\par\noindent\colorbox{warnbg}{\parbox{\dimexpr\textwidth-2\fboxsep}{\small\textbf{Note.} #1}}\par}
+
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{0pt}{-3ex plus -1ex}{1.5ex}{\Large\bfseries\color{accent}}}
+\renewcommand\subsection{\@startsection{subsection}{2}{0pt}{-2.5ex plus -1ex}{1ex}{\large\bfseries}}
+\makeatother
+
+\begin{document}
+
+\thispagestyle{empty}
+\vspace*{3cm}
+{\Huge\bfseries ERG Cleaner}\par
+\vspace{4pt}
+{\Large\color{muted} User guide}\par
+\vspace{1.2cm}
+{\large Clean a continuous mouse ERG recording, check its periods,\\ and save the averaged response.}\par
+\vspace{1.5cm}
+\shot[0.92\textwidth]{01_main.png}
+\vfill
+{\small\color{muted} Version of 23 November 2026. ERG Cleaner is the simplified version of the analysis
+program written for the master's thesis ``ERG jelek elemzése'' (Budapest University of Technology and
+Economics).}
+\newpage
+
+\tableofcontents
+\newpage
+
+%=====================================================================
+\section{What the program does}
+
+A mouse ERG recording made with a flickering light is one long, continuous signal. The response to
+the light repeats in every light period (for example every 250\,ms at 4\,Hz), and averaging many
+periods makes it stand out from the noise. Besides the response, the recording usually holds two
+other rhythms that are \emph{not} caused by the light:
+\begin{itemize}
+  \item a \textbf{second rhythm}, slow and smooth (about 1.5--4\,Hz), most likely the animal's
+        breathing picked up by the electrodes;
+  \item a \textbf{fast train of sharp events} (about 5--9\,Hz), most likely the heartbeat.
+\end{itemize}
+(Without a simultaneous breathing or ECG signal these origins cannot be proven, so the program uses
+the neutral names.) Neither rhythm keeps step with the light, so they do not form the response, but
+they make the single periods noisy and can hide artifacts.
+
+ERG Cleaner does four things, in the order of the numbered steps on the left of its window:
+\begin{enumerate}
+  \item cuts the recording into light periods, using the sampling and light frequency stored in the file;
+  \item takes out the second rhythm and the fast train;
+  \item finds the periods that do not look like the others (\emph{outlier periods}), for example ones
+        with a movement artifact or a signal dropout;
+  \item lets you review the periods and saves the average of the ones you keep.
+\end{enumerate}
+Everything is automatic after opening a file; you only need to check the result and save.
+
+%=====================================================================
+\section{Installing and starting}
+
+\subsection*{Windows}
+\begin{enumerate}
+  \item Unzip \texttt{ERG\_Cleaner\_Windows.zip} anywhere (for example to the Desktop). Do not run the
+        program from inside the zip file.
+  \item Open the folder \texttt{ERG Cleaner} and double-click \texttt{ERG Cleaner.exe}.
+\end{enumerate}
+\warn{The first time, Windows may show ``Windows protected your PC''. The program is not signed by a
+paid certificate, which is why this appears. Click \ui{More info}, then \ui{Run anyway}. Some
+antivirus programs ask the same; allow it.}
+
+\subsection*{Mac}
+\begin{enumerate}
+  \item Unzip \texttt{ERG\_Cleaner\_macOS.zip} and drag \texttt{ERG Cleaner.app} into \emph{Applications}.
+  \item The first time, \textbf{right-click} (or Control-click) the app and choose \ui{Open}, then
+        \ui{Open} again in the window that appears. After this, it opens normally.
+\end{enumerate}
+\warn{If the Mac says the app ``is damaged'' or ``cannot be opened'', open \emph{System Settings
+$\rightarrow$ Privacy \& Security}, scroll down and click \ui{Open Anyway} next to ERG Cleaner.}
+
+The program needs no internet connection and installs nothing else. Starting it can take 10--20
+seconds the first time.
+
+%=====================================================================
+\section{Quick start}
+
+\begin{enumerate}
+  \item Click \ui{Open recording\dots} (top right) and choose the CSV file of a recording.
+  \item Wait a few seconds while the program analyses it (the bottom line of the window says what
+        it is doing).
+  \item Look at the \ui{Average} tab: the blue curve is the cleaned average.
+  \item Look at the periods marked in red in the \ui{Recording} tab; click any you disagree with.
+  \item Click \ui{Save average and cycles\dots} (bottom left) and choose where to save.
+\end{enumerate}
+The settings chosen automatically are the recommended ones; in most cases you do not need to
+change anything.
+
+%=====================================================================
+\section{The window}
+
+\shot{01_main.png}
+
+\begin{itemize}
+  \item \textbf{Top bar:} \ui{Open recording\dots}.
+  \item \textbf{Left side:} the four numbered steps (sections~\ref{sec:step1}--\ref{sec:step4}) and,
+        at the very bottom, \ui{Save average and cycles\dots}. The steps scroll with the mouse
+        wheel; the grey line between step~3 and the period list can be dragged to give the list
+        more or less room.
+  \item \textbf{Right side:} the pictures, on seven tabs (section~\ref{sec:tabs}).
+  \item \textbf{Bottom line:} what the program is doing, or what it did last.
+\end{itemize}
+
+%=====================================================================
+\section{The steps on the left}
+
+\begin{minipage}[t]{0.42\textwidth}
+\vspace{0pt}
+\fcolorbox{muted!40}{white}{\includegraphics[width=0.94\textwidth]{img/02_steps.png}}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.54\textwidth}
+\vspace{0pt}
+\subsection{Step 1: Recording}\label{sec:step1}
+Shows the file name, its length, the number of light periods, the sampling frequency and the light
+frequency. One light period is \emph{sampling frequency / light frequency} samples (for example
+2048\,Hz / 4\,Hz = 512 samples).
+
+The line below tells whether there is a clear response to the light:
+\begin{itemize}
+  \item {\color{green!50!black}\textbf{\checkmark\ Clear response to the light}}: everything is in order;
+  \item {\color{orange!80!black}\textbf{Weak response}}: the light frequency may be wrong, or the
+        recording holds little response. Check the light frequency.
+\end{itemize}
+If the file does not state the sampling or the light frequency, the program asks for it when the
+file is opened. You can also change them later with \ui{Sampling and light frequency\dots}.
+
+\subsection{Step 2: Remove the rhythms that are not the ERG}\label{sec:step2}
+\textbf{Second rhythm.} The program looks for it and chooses how to remove it; leave this on
+\ui{Automatic (recommended)}. The text below says what it found (its rate) and what it did:
+\begin{itemize}
+  \item \emph{removed below \dots Hz}: the rhythm is much slower than the light, so everything
+        below the light frequency is filtered out. This cannot change the average at all; it only
+        makes the single periods cleaner.
+  \item \emph{removed beat by beat}: the rhythm is close to the light frequency, so its average beat
+        is followed and subtracted.
+\end{itemize}
+\end{minipage}
+
+The other choices (\ui{Keep it in the recording}, \ui{Remove it beat by beat}, \ui{Remove
+everything below the light frequency}) are there to compare; normally they are not needed.
+
+\textbf{Fast train of sharp events.} When the box is ticked, the sharp events are modelled one by one
+and subtracted. The program ticks it when the train is clearly present, and says so (``removing it
+is recommended''). The text below gives the rate of the train, how many beats were found, and
+whether each beat was found on its own or, where the train keeps step with the second rhythm,
+placed along that rhythm. It changes the average very little; it mainly makes the periods and the
+outlier search cleaner.
+
+\textbf{Count the muscle bursts with the second rhythm.} On some recordings every beat of the second
+rhythm comes with a short burst of fast (105--295\,Hz) activity at the same point of the beat, as
+muscle activity would. When the box is ticked, these bursts are taken out of the unexplained part
+and counted with the second rhythm; the text below says how strong they are and how much of the
+fast activity they hold, or that there are none. It is off by default. It does not change the a-
+and b-waves; it only makes the unexplained part, and so the outlier search, quieter in that band.
+Note that fast ripples of the response itself (oscillatory potentials) share this band and lose a
+little inside the bursts.
+
+\subsection{Step 3: Find outlier periods}\label{sec:step3}
+The program compares every period with a model of the recording (the average response plus the
+two rhythms) and gives it a \emph{score}. Periods above the \ui{Threshold} are flagged and,
+at first, rejected.
+\begin{itemize}
+  \item \ui{Unexplained part + form and size (recommended)}: flags a period when much of it is not
+        explained by the model (spikes, steps, movement), or when its shape or size is unusual
+        (for example a signal dropout). This was the best or equal best on every type of
+        artifact tested.
+  \item \ui{Unexplained part only} and \ui{Form and size only}: the two halves of the above.
+\end{itemize}
+\textbf{Threshold.} Moving the slider to the left flags more periods, to the right fewer. The default
+(4) flagged about 1--2\% of the periods of clean recordings. The flags are recalculated when you
+release the slider.
+
+\ui{Also mask short artifacts inside periods}: instead of rejecting a whole period, short bad
+stretches inside it are left out of the average. The text below says how much was masked.
+
+\subsection{Step 4: Periods}\label{sec:step4}
+\begin{minipage}[t]{0.42\textwidth}
+\vspace{0pt}
+\fcolorbox{muted!40}{white}{\includegraphics[width=0.94\textwidth]{img/03_periods.png}}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.54\textwidth}
+\vspace{0pt}
+The list of all periods. Rejected ones are red; periods the program flagged carry a small flag
+after their status, and flagged ones that you chose to keep are amber.
+\begin{itemize}
+  \item \textbf{Click a row} to reject the period, click again to keep it.
+  \item Click the column titles \ui{Score} or \ui{Status} to sort by them.
+  \item \ui{Use automatic flags}: back to what the program flagged.
+  \item \ui{Keep all}: no period rejected.
+\end{itemize}
+The counts at the top right say how many periods are kept and rejected. \emph{Why it stands out}
+names the feature that made a period suspicious.
+\end{minipage}
+
+%=====================================================================
+\section{The tabs}\label{sec:tabs}
+
+\subsection{Recording}
+The recording itself, a few seconds at a time, with the model drawn over it (black). Each light
+period is numbered at the top; rejected periods are shaded red, flagged but kept ones amber.
+\begin{itemize}
+  \item \textbf{Click a period} (in the upper or the middle picture) to reject or keep it.
+  \item \textbf{Move} with the mouse wheel or the scroll bar at the bottom, or click the lowest strip
+        to jump there. \ui{Window (s)} sets how many seconds are shown.
+  \item The middle picture is the \emph{unexplained part}: recording minus model. Artifacts stand out
+        here best.
+  \item The lowest strip shows the score of every period of the whole recording; the dashed line is
+        the threshold, red dots are rejected periods.
+  \item \ui{Show} chooses what the upper picture draws:
+  \begin{itemize}
+    \item \ui{Recording and model}: as above;
+    \item \ui{Recording without the two rhythms}: the recording after the second rhythm and the fast
+          train were taken out, with the average response over it;
+    \item \ui{Check the second rhythm and its model} and \ui{Check the fast train and its model}: for
+          checking that each rhythm was modelled well (see below).
+  \end{itemize}
+\end{itemize}
+In every view, periods can be clicked and the window moved in the same way.
+
+\textbf{Check the second rhythm and its model.} Grey: the recording with the response to the light
+and the fast train taken out, so mostly the second rhythm is left; orange: the program's model of
+the second rhythm. The orange curve should follow the grey one beat by beat. When the muscle bursts
+are counted with the second rhythm, the stretches where they were taken are shaded pink.
+\shot[0.8\textwidth]{11_check_rhythm.png}
+
+\textbf{Check the fast train and its model.} Grey: what the response and the second rhythm leave,
+above 15\,Hz; purple: the model of the fast train, one sharp event per beat, with a triangle on
+every beat found. The triangles should sit on the sharp events. The lower picture shows what is left
+after the fast train is taken out (or what would be left, when it is not removed).
+\shot[0.8\textwidth]{12_check_fast.png}
+
+\subsection{Average}
+\shot[0.8\textwidth]{04_average.png}
+The result. \textbf{Blue}: the average after the clean-up, of the kept periods; the light blue band is
+its standard error (the narrower, the more reliable). \textbf{Dashed grey}: the plain average of
+all periods with nothing removed, for comparison. Time 0 is the start of the light period.
+
+\ui{Show} can also draw the average beat of the two other rhythms, to see what was taken out:
+\begin{itemize}
+  \item \ui{Second rhythm: its average beat}: every beat of the second rhythm, stretched to the same
+        length, and their average (orange);
+  \item \ui{Fast train: its average beat}: the recording cut around every sharp event found, and
+        their average (purple); this is the shape that is subtracted at every beat.
+\end{itemize}
+In both, 40 single beats are drawn in grey behind the average. These pictures are for checking only;
+what is saved is always the ERG average.
+
+\begin{center}
+\fcolorbox{muted!40}{white}{\includegraphics[width=0.47\textwidth]{img/13_average_rhythm.png}}\hfill
+\fcolorbox{muted!40}{white}{\includegraphics[width=0.47\textwidth]{img/14_average_fast.png}}
+\end{center}
+
+\subsection{Cycles}
+All periods drawn on top of each other: kept ones grey, rejected ones red, their averages in blue
+and dashed red. Useful to see at a glance that the rejected periods really are different.
+
+\subsection{Heatmap}
+\shot[0.8\textwidth]{06_heatmap.png}
+Every light period is one row, colour is voltage (red positive, blue negative). Anything locked to the
+light draws \textbf{vertical} stripes (this is the ERG); anything with its own rate draws
+\textbf{slanted} lines. \ui{Band}: \ui{30--300 Hz (sharp events)} shows the fast train as thin slanted
+lines (above, on the original recording). \ui{Signal}: \ui{Original recording} or \ui{After the
+clean-up}; after the clean-up the slanted lines should mostly be gone. Rejected periods are marked
+with a black tick on the left.
+
+\subsection{Rhythms}
+How the recording was split: the recording and the model, the parts of the model (response,
+second rhythm, fast train), the unexplained part, examples of single periods and single beats, and
+the rates of the rhythms over time compared with the light (the fast train's rate beat by beat,
+from the time between its events). The slider at the top chooses which 3
+seconds are shown.
+
+\subsection{Frequency}
+For checking in more detail: the spectrum of the recording (or of a part of the model, chosen at
+\ui{Signal}), the size and consistency of the response at each multiple of the light frequency,
+and a wavelet picture (how strong each frequency is over time). Not needed for routine use.
+
+\subsection{Artifacts}
+Where the short artifacts and sharp dips were found in the unexplained part, used by \ui{Also mask
+short artifacts inside periods}. Not needed for routine use.
+
+%=====================================================================
+\section{Saving}
+
+Click \ui{Save average and cycles\dots} and choose a name; the program suggests the name of the
+recording followed by \texttt{\_cycles.csv}. Three files are written next to each other:
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{File} & \textbf{Contents} \\
+\midrule
+\texttt{<name>\_average.csv} & the averaged response: time (s) and value, one row per sample \\
+\texttt{<name>\_cycles.csv}  & every kept period, one column each (same format as the recordings) \\
+\texttt{<name>\_cycles.json} & the settings used: what was removed, which periods were rejected, \dots \\
+\bottomrule
+\end{tabular}
+\end{center}
+The values are in the same unit as the original file (volts). The JSON file is a plain text record
+of everything needed to repeat the analysis; keep it with the results.
+
+%=====================================================================
+\section{Good practice}
+\begin{itemize}
+  \item Leave the automatic settings unless there is a reason to change them.
+  \item Always look at the \ui{Average} tab before saving. The cleaned (blue) average should look like
+        an ERG and be close to the plain one (dashed); a large difference is worth a closer look.
+  \item Look at a few red periods in the \ui{Recording} tab. If a rejected period looks normal to you,
+        keep it; if obvious artifacts are not flagged, lower the threshold or click them.
+  \item Rejecting many periods (more than about 10\%) usually means a noisy recording rather than
+        many artifacts; consider whether the recording is usable.
+\end{itemize}
+
+%=====================================================================
+\section{Questions and problems}
+
+\textbf{The program asks for the sampling or the light frequency.}
+The file does not say it. Enter the values of the recording (for example 2048\,Hz and 4\,Hz). If the
+file name contains the light frequency (``4Hz''), it is suggested; please check it.
+
+\textbf{``Weak response to the light''.}
+The light frequency is probably wrong (check with \ui{Sampling and light frequency\dots}), or the
+recording holds little response.
+
+\textbf{``No second rhythm found''.}
+Nothing needs to be removed; the recording is used as it is. The outlier search still works.
+
+\textbf{Opening a file takes long.}
+Analysing a 1--2 minute recording takes a few seconds, sometimes up to half a minute on a slower
+computer. The bottom line of the window shows what is being done.
+
+\textbf{The program does not start / closes at once (Windows).}
+Make sure the zip was unpacked and the whole \texttt{ERG Cleaner} folder is kept together: the
+\texttt{.exe} needs the files next to it.
+
+\textbf{Which files can be opened?}
+The CSV files exported by the ERG recording system: a first row of settings (\texttt{Samples},
+\texttt{SampleDist}, \dots), a header row, and the recorded sweeps as columns. The sweeps are pieces
+of one continuous recording and are joined back together.
+
+\end{document}
